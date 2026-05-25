@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -108,6 +109,47 @@ class PaletteCreate(BaseModel):
         if len(v) != 6:
             raise ValueError(f"palette must have exactly 6 colors, got {len(v)}")
         return v
+
+
+class EdgeParams(BaseModel):
+    edgeStrength: int = 100
+    blurSigma: float = 1.2
+    minRegionPx: int = 200
+
+
+class PaintingRegion(BaseModel):
+    id: str
+    d: str
+    fill: str = "#ffffff00"
+    centroid: tuple[float, float]
+    bbox: tuple[float, float, float, float]
+
+
+class Painting(BaseModel):
+    id: str
+    name: str
+    width: int
+    height: int
+    edgeParams: EdgeParams
+    regions: list[PaintingRegion]
+    showSource: bool = False
+    sourceUrl: str
+    createdAt: datetime
+    updatedAt: datetime
+
+
+class PaintingSummary(BaseModel):
+    id: str
+    name: str
+    updatedAt: datetime
+    sourceUrl: str
+
+
+class PaintingUpdate(BaseModel):
+    name: str | None = None
+    regions: list[PaintingRegion] | None = None
+    showSource: bool | None = None
+    previewSvg: str | None = None
 
 
 class ExportRequest(BaseModel):

@@ -304,3 +304,158 @@ dialog menu { display: flex; gap: 8px; justify-content: flex-end; margin: 16px 0
 
 .export-list { margin-top: 10px; font-size: 12px; }
 .export-list a { color: var(--accent-2); }
+
+/* ── View tabs ─────────────────────────────────────────────────────────────── */
+
+.view-tabs {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.view-tabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  letter-spacing: 0.05em;
+}
+
+.view-tabs button:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+
+.view-tabs button.active {
+  background: var(--panel-2);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* ── View switching ────────────────────────────────────────────────────────── */
+
+main[data-view][hidden] { display: none; }
+
+/* ── Paint canvas container ────────────────────────────────────────────────── */
+
+#paint-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+#paint-canvas svg {
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  background: #fff;
+}
+
+.paint-region {
+  cursor: pointer;
+  transition: opacity 0.1s;
+}
+
+.paint-region:hover {
+  opacity: 0.85;
+}
+
+.paint-empty-state {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+/* ── Paint palette panel ───────────────────────────────────────────────────── */
+
+.paint-active-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.paint-swatch {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  border: 2px solid #0a0c10;
+  cursor: pointer;
+}
+
+.paint-swatch:hover {
+  border-color: var(--muted);
+}
+
+.paint-swatch--active,
+.paint-swatch-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.paint-color-picker {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 4px;
+  border: 1px solid #0a0c10;
+  background: var(--panel-2);
+  cursor: pointer;
+}
+
+.paint-swatch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+/* ── Painting list ─────────────────────────────────────────────────────────── */
+
+.painting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.painting-list-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.painting-list-name {
+  flex: 1;
+  text-align: left;
+  font-size: 12px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.painting-list-del {
+  flex-shrink: 0;
+  padding: 4px 7px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.paint-list-empty {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+/* ── Flow-only topbar elements visibility ──────────────────────────────────── */
+
+.flow-only { transition: opacity 0.1s; }
+.flow-only.hidden { display: none; }

@@ -8,6 +8,7 @@ import { paintCanvas, paintSvg } from "./engine/painter";
 import { mountControls } from "./ui/controls";
 import { mountPaletteEditor } from "./ui/paletteEditor";
 import { mountLayersPanel } from "./ui/layersPanel";
+import { initPaintView, openPaintExport } from "./paint/main";
 
 const canvas = document.getElementById("preview") as HTMLCanvasElement;
 const status = document.getElementById("status")!;
@@ -180,7 +181,7 @@ async function newProject(): Promise<void> {
   scheduleRender();
 }
 
-async function openExport(): Promise<void> {
+async function openFlowExport(): Promise<void> {
   const dialog = document.getElementById("export-dialog") as HTMLDialogElement;
   const form = document.getElementById("export-form") as HTMLFormElement;
   if (!store.currentProjectId) {
@@ -218,6 +219,37 @@ async function openExport(): Promise<void> {
   );
 }
 
+let activeView: "flow" | "paint" = "flow";
+let paintViewInitialized = false;
+
+function setActiveView(view: "flow" | "paint"): void {
+  activeView = view;
+
+  const flowMain = document.querySelector("main[data-view='flow']") as HTMLElement;
+  const paintMain = document.querySelector("main[data-view='paint']") as HTMLElement;
+  const tabBtns = document.querySelectorAll<HTMLButtonElement>(".view-tabs button");
+  const flowOnlyEls = document.querySelectorAll<HTMLElement>(".flow-only");
+
+  if (view === "flow") {
+    flowMain.removeAttribute("hidden");
+    paintMain.setAttribute("hidden", "");
+    flowOnlyEls.forEach((el) => el.classList.remove("hidden"));
+  } else {
+    flowMain.setAttribute("hidden", "");
+    paintMain.removeAttribute("hidden");
+    flowOnlyEls.forEach((el) => el.classList.add("hidden"));
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.view === view);
+  });
+
+  if (view === "paint" && !paintViewInitialized) {
+    paintViewInitialized = true;
+    initPaintView().catch((err) => console.error("Paint view init failed:", err));
+  }
+}
+
 async function init(): Promise<void> {
   store.palettes = await api.listPalettes();
   store.projects = await api.listProjects();
@@ -234,7 +266,20 @@ async function init(): Promise<void> {
   document.getElementById("project-new")!.addEventListener("click", newProject);
   document.getElementById("project-save")!.addEventListener("click", saveProject);
   document.getElementById("project-delete")!.addEventListener("click", deleteProject);
-  document.getElementById("export-open")!.addEventListener("click", openExport);
+  document.getElementById("export-open")!.addEventListener("click", () => {
+    if (activeView === "paint") {
+      openPaintExport();
+    } else {
+      openFlowExport();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".view-tabs button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const view = btn.dataset.view as "flow" | "paint";
+      if (view) setActiveView(view);
+    });
+  });
 
   window.addEventListener("resize", scheduleRender);
   scheduleRender();
