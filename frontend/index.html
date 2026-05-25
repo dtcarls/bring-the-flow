@@ -10,15 +10,19 @@
     <div id="app">
       <header class="topbar">
         <h1>bring-the-flow</h1>
+        <nav class="view-tabs">
+          <button data-view="flow" class="active">Flow Field</button>
+          <button data-view="paint">Paint Playground</button>
+        </nav>
         <div class="topbar-actions">
-          <select id="project-select" aria-label="Project"></select>
-          <button id="project-new">New</button>
-          <button id="project-save">Save</button>
-          <button id="project-delete" class="danger">Delete</button>
+          <select id="project-select" aria-label="Project" class="flow-only"></select>
+          <button id="project-new" class="flow-only">New</button>
+          <button id="project-save" class="flow-only">Save</button>
+          <button id="project-delete" class="danger flow-only">Delete</button>
           <button id="export-open" class="primary">Render print-res…</button>
         </div>
       </header>
-      <main>
+      <main data-view="flow">
         <aside class="sidebar">
           <section id="controls"></section>
           <footer class="sidebar-footer">
@@ -34,6 +38,19 @@
         <aside class="rightbar">
           <section id="palette-panel"></section>
           <section id="layers-panel"></section>
+        </aside>
+      </main>
+      <main data-view="paint" hidden>
+        <aside class="sidebar">
+          <section id="paint-controls"></section>
+        </aside>
+        <section class="canvas-wrap">
+          <div id="paint-canvas"></div>
+          <div id="paint-status" class="status"></div>
+        </section>
+        <aside class="rightbar">
+          <section id="paint-palette-panel"></section>
+          <section id="paint-list-panel"></section>
         </aside>
       </main>
       <dialog id="export-dialog">

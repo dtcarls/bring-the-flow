@@ -15,9 +15,10 @@ def _data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
     importlib.reload(storage)
     # Modules that captured DATA_ROOT at import time also need a refresh.
-    from app import projects, palettes, export  # noqa: WPS433
+    from app import projects, palettes, export, paintings  # noqa: WPS433
 
     importlib.reload(projects)
     importlib.reload(palettes)
     importlib.reload(export)
+    importlib.reload(paintings)
     return tmp_path

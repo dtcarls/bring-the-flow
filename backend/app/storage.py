@@ -10,6 +10,7 @@ from typing import Any
 DATA_ROOT = Path(os.environ.get("BTF_DATA_DIR", "/data"))
 PROJECTS_DIR = DATA_ROOT / "projects"
 PALETTES_DIR = DATA_ROOT / "palettes"
+PAINTINGS_DIR = DATA_ROOT / "paintings"
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 
@@ -17,6 +18,7 @@ _SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 def ensure_dirs() -> None:
     PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
     PALETTES_DIR.mkdir(parents=True, exist_ok=True)
+    PAINTINGS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def safe_id(value: str) -> str:
@@ -27,6 +29,10 @@ def safe_id(value: str) -> str:
 
 def project_dir(project_id: str) -> Path:
     return PROJECTS_DIR / safe_id(project_id)
+
+
+def painting_dir(painting_id: str) -> Path:
+    return PAINTINGS_DIR / safe_id(painting_id)
 
 
 def palette_path(palette_id: str) -> Path:
