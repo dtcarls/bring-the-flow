@@ -34,7 +34,9 @@ RUN pip install --upgrade pip \
         "pydantic>=2.9" \
         "cairosvg>=2.7" \
         "python-multipart>=0.0.6" \
-        "pillow>=10.4"
+        "pillow>=10.4" \
+        "opencv-python-headless>=4.10" \
+        "numpy>=1.26"
 
 COPY backend/ ./backend/
 COPY --from=frontend /build/dist /app/static
