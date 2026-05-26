@@ -4,7 +4,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 export function buildPaintingSvg(
   painting: Painting,
-  opts: { showSource: boolean },
+  opts: { showSource: boolean; showEdges?: boolean },
 ): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg") as SVGSVGElement;
   svg.setAttribute("viewBox", `0 0 ${painting.width} ${painting.height}`);
@@ -36,10 +36,12 @@ export function buildPaintingSvg(
   svg.append(fillGroup);
 
   const edgeGroup = document.createElementNS(SVG_NS, "g");
+  edgeGroup.setAttribute("class", "paint-edge-layer");
   edgeGroup.setAttribute("stroke", "#222");
   edgeGroup.setAttribute("fill", "none");
   edgeGroup.setAttribute("stroke-width", "1");
   edgeGroup.setAttribute("pointer-events", "none");
+  if (opts.showEdges === false) edgeGroup.setAttribute("display", "none");
 
   for (const region of painting.regions) {
     const path = document.createElementNS(SVG_NS, "path");
@@ -54,7 +56,7 @@ export function buildPaintingSvg(
 
 export function serializePaintingSvg(
   painting: Painting,
-  opts: { showSource: boolean },
+  opts: { showSource: boolean; showEdges?: boolean },
 ): string {
   const svg = buildPaintingSvg(painting, opts);
   return new XMLSerializer().serializeToString(svg);

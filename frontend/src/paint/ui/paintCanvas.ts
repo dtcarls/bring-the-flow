@@ -18,7 +18,10 @@ export function mountPaintCanvas(host: HTMLElement, onChange: () => void): void 
       currentSvg = null;
       return;
     }
-    const svg = buildPaintingSvg(paintStore.current, { showSource: paintStore.showSource });
+    const svg = buildPaintingSvg(paintStore.current, {
+      showSource: paintStore.showSource,
+      showEdges: paintStore.showEdges,
+    });
     svg.style.maxWidth = "100%";
     svg.style.maxHeight = "100%";
     svg.style.cursor = "crosshair";
@@ -60,6 +63,11 @@ export function mountPaintCanvas(host: HTMLElement, onChange: () => void): void 
       rebuildSvg();
     } else if (!shouldHaveImage && imgEl) {
       imgEl.remove();
+    }
+
+    const edgeLayer = currentSvg.querySelector(".paint-edge-layer") as SVGGElement | null;
+    if (edgeLayer) {
+      edgeLayer.setAttribute("display", paintStore.showEdges ? "" : "none");
     }
   });
 

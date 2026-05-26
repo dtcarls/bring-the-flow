@@ -50,6 +50,7 @@ export async function openPaintExport(): Promise<void> {
       try {
         const svg = serializePaintingSvg(paintStore.current, {
           showSource: paintStore.showSource,
+          showEdges: paintStore.showEdges,
         });
         const result = await paintApi.exportPainting(paintStore.current.id, {
           svg,

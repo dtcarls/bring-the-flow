@@ -133,8 +133,37 @@ export function mountPaintPalette(host: HTMLElement, _onChange: () => void): voi
     const lbl = document.createElement("label");
     lbl.append(cb, document.createTextNode(" Show source image"));
     showRow.append(lbl);
-    showGroup.append(showRow);
+
+    const edgeRow = document.createElement("div");
+    edgeRow.className = "toggle-row";
+    const edgeCb = document.createElement("input");
+    edgeCb.type = "checkbox";
+    edgeCb.checked = paintStore.showEdges;
+    edgeCb.addEventListener("change", () => {
+      paintStore.setShowEdges(edgeCb.checked);
+    });
+    const edgeLbl = document.createElement("label");
+    edgeLbl.append(edgeCb, document.createTextNode(" Show edge lines"));
+    edgeRow.append(edgeLbl);
+
+    showGroup.append(showRow, edgeRow);
     host.append(showGroup);
+
+    const actionsGroup = document.createElement("div");
+    actionsGroup.className = "control-group";
+
+    const clearBtn = document.createElement("button");
+    clearBtn.className = "paint-clear-btn";
+    clearBtn.textContent = "Clear all colors";
+    clearBtn.style.width = "100%";
+    clearBtn.disabled = !paintStore.current;
+    clearBtn.addEventListener("click", () => {
+      paintStore.clearColors();
+      _onChange();
+    });
+
+    actionsGroup.append(clearBtn);
+    host.append(actionsGroup);
   }
 
   store.subscribe(render);
@@ -143,6 +172,8 @@ export function mountPaintPalette(host: HTMLElement, _onChange: () => void): voi
     if (suggestBtn && suggestBtn.textContent?.includes("painting")) {
       suggestBtn.disabled = !paintStore.current;
     }
+    const clearBtn = host.querySelector(".paint-clear-btn") as HTMLButtonElement | null;
+    if (clearBtn) clearBtn.disabled = !paintStore.current;
   });
 
   render();
