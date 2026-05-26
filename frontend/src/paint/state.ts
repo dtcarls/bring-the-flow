@@ -7,6 +7,7 @@ class PaintStore {
   paintings: PaintingSummary[] = [];
   activeColor: string = "#000000";
   showSource: boolean = false;
+  showEdges: boolean = true;
   private listeners: Listener[] = [];
 
   subscribe(fn: Listener): () => void {
@@ -32,6 +33,19 @@ class PaintStore {
   setShowSource(val: boolean): void {
     this.showSource = val;
     if (this.current) this.current.showSource = val;
+    this.emit();
+  }
+
+  setShowEdges(val: boolean): void {
+    this.showEdges = val;
+    this.emit();
+  }
+
+  clearColors(): void {
+    if (!this.current) return;
+    for (const region of this.current.regions) {
+      region.fill = "#ffffff00";
+    }
     this.emit();
   }
 }

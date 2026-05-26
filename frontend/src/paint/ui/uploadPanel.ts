@@ -25,12 +25,23 @@ function edgeSliders(
     step: number,
     initial: number,
     onChange: (v: number) => void,
+    helpText?: string,
   ): HTMLElement {
     const row = document.createElement("div");
     row.className = "control-row";
 
     const lbl = document.createElement("label");
     lbl.textContent = label;
+
+    if (helpText) {
+      const help = document.createElement("span");
+      help.textContent = " ?";
+      help.title = helpText;
+      help.style.cursor = "help";
+      help.style.color = "var(--muted)";
+      help.style.fontSize = "10px";
+      lbl.append(help);
+    }
 
     const num = document.createElement("input");
     num.type = "number";
@@ -70,9 +81,12 @@ function edgeSliders(
   let minRegionPx = current.minRegionPx;
 
   group.append(
-    makeSlider("Edge strength", 10, 300, 1, edgeStrength, (v) => { edgeStrength = v; }),
-    makeSlider("Blur sigma", 0, 5, 0.1, blurSigma, (v) => { blurSigma = v; }),
-    makeSlider("Min region px", 50, 5000, 50, minRegionPx, (v) => { minRegionPx = v; }),
+    makeSlider("Edge strength", 10, 300, 1, edgeStrength, (v) => { edgeStrength = v; },
+      "Canny edge sensitivity. Lower values detect more edges; higher values detect only strong edges."),
+    makeSlider("Blur sigma", 0, 5, 0.1, blurSigma, (v) => { blurSigma = v; },
+      "Gaussian blur applied before edge detection. Higher values smooth noise but may merge nearby edges."),
+    makeSlider("Min region px", 50, 5000, 50, minRegionPx, (v) => { minRegionPx = v; },
+      "Minimum region area in pixels. Increase to discard small fragment regions."),
   );
 
   host.append(group);
