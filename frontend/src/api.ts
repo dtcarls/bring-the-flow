@@ -26,6 +26,7 @@ export interface ProjectParams {
     strokeOpacity: number;
     paletteId: string;
     colorAssignment: "random" | "banded" | "by-length" | "by-angle";
+    colorSeed?: number;
     background: string | null;
   };
   layers: {

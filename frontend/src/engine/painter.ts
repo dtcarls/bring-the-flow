@@ -18,6 +18,7 @@ export interface StyleParams {
   strokeMax: number;
   strokeOpacity: number;
   colorAssignment: "random" | "banded" | "by-length" | "by-angle";
+  colorSeed?: number;
   background: string | null;
 }
 
@@ -46,7 +47,7 @@ interface StyledLine {
 
 function styleLines(input: RenderInput): StyledLine[] {
   const { lines, palette, style, seed } = input;
-  const rng = makeRng(seed ^ 0xa5a5a5);
+  const rng = makeRng(style.colorSeed !== undefined ? style.colorSeed : (seed ^ 0xa5a5a5));
   const colors = palette.colors.map((c) => c.hex);
   const weights = palette.colors.map((c) => c.weight ?? 1);
 

@@ -175,9 +175,22 @@ export function mountPaletteEditor(host: HTMLElement, onChange: () => void): voi
       store.params.style.colorAssignment =
         aSel.value as typeof store.params.style.colorAssignment;
       onChange();
+      render();
     });
     assignRow.append(aLbl, aSel);
     host.append(assignRow);
+
+    if (store.params.style.colorAssignment === "random") {
+      const recolorBtn = document.createElement("button");
+      recolorBtn.textContent = "🎲 Re-randomize colors";
+      recolorBtn.style.width = "100%";
+      recolorBtn.style.marginTop = "6px";
+      recolorBtn.addEventListener("click", () => {
+        store.params.style.colorSeed = Math.floor(Math.random() * 1e9);
+        onChange();
+      });
+      host.append(recolorBtn);
+    }
 
     // Action buttons for user palettes
     if (!isPreset) {
