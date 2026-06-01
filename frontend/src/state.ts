@@ -28,6 +28,7 @@ export function defaultParams(): ProjectParams {
       strokeOpacity: 1.0,
       paletteId: "fidenza-warm",
       colorAssignment: "random",
+      colorSeed: 1,
       background: null,
     },
     layers: {
