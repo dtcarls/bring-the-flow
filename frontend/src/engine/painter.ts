@@ -85,10 +85,14 @@ function styleLines(input: RenderInput): StyledLine[] {
 
 export function paintCanvas(ctx: CanvasRenderingContext2D, input: RenderInput): void {
   const { size, layers, palette, style } = input;
-  const bg = style.background ?? palette.background ?? "#f1ece0";
   ctx.save();
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, size.width, size.height);
+  if (layers.showColors) {
+    const bg = style.background ?? palette.background ?? "#f1ece0";
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size.width, size.height);
+  } else {
+    ctx.clearRect(0, 0, size.width, size.height);
+  }
 
   if (layers.showFlowField) {
     drawGuideLines(ctx, input.lines, layers.flowFieldOpacity);
@@ -116,14 +120,16 @@ export function paintCanvas(ctx: CanvasRenderingContext2D, input: RenderInput): 
 
 export function paintSvg(input: RenderInput): string {
   const { size, ppi, layers, palette, style } = input;
-  const bg = style.background ?? palette.background ?? "#f1ece0";
   const widthIn = (size.width / ppi).toFixed(4);
   const heightIn = (size.height / ppi).toFixed(4);
   const parts: string[] = [];
   parts.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size.width} ${size.height}" width="${widthIn}in" height="${heightIn}in">`,
   );
-  parts.push(`<rect width="${size.width}" height="${size.height}" fill="${bg}"/>`);
+  if (layers.showColors) {
+    const bg = style.background ?? palette.background ?? "#f1ece0";
+    parts.push(`<rect width="${size.width}" height="${size.height}" fill="${bg}"/>`);
+  }
 
   if (layers.showFlowField) {
     parts.push(svgGuideLines(input.lines, layers.flowFieldOpacity));
