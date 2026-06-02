@@ -30,10 +30,12 @@ export function defaultParams(): ProjectParams {
       colorAssignment: "random",
       colorSeed: 1,
       background: null,
+      hiddenColors: [],
     },
     layers: {
       showFlowField: false,
       showColors: true,
+      showBackground: true,
       flowFieldOpacity: 0.25,
     },
   };

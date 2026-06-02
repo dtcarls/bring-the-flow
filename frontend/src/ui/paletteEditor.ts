@@ -50,6 +50,7 @@ export function mountPaletteEditor(host: HTMLElement, onChange: () => void): voi
     }
     select.addEventListener("change", () => {
       store.params.style.paletteId = select.value;
+      store.params.style.hiddenColors = []; // reset per-color visibility for new palette
       onChange();
       render();
     });
@@ -71,13 +72,32 @@ export function mountPaletteEditor(host: HTMLElement, onChange: () => void): voi
     const colorList = document.createElement("div");
     colorList.className = "palette-color-list";
 
-    current.colors.forEach((c) => {
+    current.colors.forEach((c, idx) => {
       const row = document.createElement("div");
       row.className = "palette-color-row";
+
+      // Eye toggle — hide/show this color
+      const hidden = store.params.style.hiddenColors ?? [];
+      const isHidden = hidden.includes(idx);
+
+      const eyeBtn = document.createElement("button");
+      eyeBtn.className = "color-eye-btn";
+      eyeBtn.title = isHidden ? "Show color" : "Hide color";
+      eyeBtn.textContent = isHidden ? "○" : "●";
+      eyeBtn.style.opacity = isHidden ? "0.35" : "1";
+      eyeBtn.addEventListener("click", () => {
+        const cur = store.params.style.hiddenColors ?? [];
+        store.params.style.hiddenColors = cur.includes(idx)
+          ? cur.filter((i) => i !== idx)
+          : [...cur, idx];
+        onChange();
+        render();
+      });
 
       const sw = document.createElement("div");
       sw.className = "palette-swatch";
       sw.style.background = c.hex;
+      sw.style.opacity = isHidden ? "0.35" : "1";
 
       const colorPick = document.createElement("input");
       colorPick.type = "color";
@@ -116,7 +136,7 @@ export function mountPaletteEditor(host: HTMLElement, onChange: () => void): voi
         }
       });
 
-      row.append(sw, hx, weightInp);
+      row.append(eyeBtn, sw, hx, weightInp);
       colorList.append(row);
     });
     host.append(colorList);

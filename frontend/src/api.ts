@@ -28,10 +28,12 @@ export interface ProjectParams {
     colorAssignment: "random" | "banded" | "by-length" | "by-angle";
     colorSeed?: number;
     background: string | null;
+    hiddenColors?: number[];
   };
   layers: {
     showFlowField: boolean;
     showColors: boolean;
+    showBackground: boolean;
     flowFieldOpacity: number;
   };
 }

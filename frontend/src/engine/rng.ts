@@ -15,3 +15,14 @@ export function pickWeighted<T>(rng: RNG, items: T[], weights: number[]): T {
   }
   return items[items.length - 1];
 }
+
+/** Like pickWeighted but returns the chosen index instead of the value. */
+export function pickWeightedIdx(rng: RNG, weights: number[]): number {
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = rng() * total;
+  for (let i = 0; i < weights.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return i;
+  }
+  return weights.length - 1;
+}

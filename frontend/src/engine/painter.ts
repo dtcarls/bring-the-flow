@@ -1,5 +1,5 @@
 import type { Polyline, CanvasSize } from "./tracer";
-import { makeRng, pickWeighted } from "./rng";
+import { makeRng, pickWeightedIdx } from "./rng";
 import type { Palette } from "../palettes/types";
 
 // Standard brush size numbers (flat/wash brushes). The slider index (0–12)
@@ -20,11 +20,13 @@ export interface StyleParams {
   colorAssignment: "random" | "banded" | "by-length" | "by-angle";
   colorSeed?: number;
   background: string | null;
+  hiddenColors?: number[];
 }
 
 export interface LayerParams {
   showFlowField: boolean;
   showColors: boolean;
+  showBackground: boolean;
   flowFieldOpacity: number;
 }
 
@@ -48,50 +50,57 @@ interface StyledLine {
 function styleLines(input: RenderInput): StyledLine[] {
   const { lines, palette, style, seed } = input;
   const rng = makeRng(style.colorSeed !== undefined ? style.colorSeed : (seed ^ 0xa5a5a5));
+  const hidden = new Set(style.hiddenColors ?? []);
   const colors = palette.colors.map((c) => c.hex);
   const weights = palette.colors.map((c) => c.weight ?? 1);
 
   // Banding: divide the canvas into N horizontal bands, one color per band.
   const bandH = input.size.height / Math.max(1, colors.length);
 
-  return lines.map((ln) => {
-    let color: string;
+  const result: StyledLine[] = [];
+  for (const ln of lines) {
+    // Always compute colorIdx using the FULL palette so the RNG sequence is
+    // stable regardless of which colors are toggled hidden.
+    let colorIdx: number;
     switch (style.colorAssignment) {
       case "random":
-        color = pickWeighted(rng, colors, weights);
+        colorIdx = pickWeightedIdx(rng, weights);
         break;
       case "banded": {
         const y = ln.points[1];
-        color = colors[Math.min(colors.length - 1, Math.floor(y / bandH))];
+        colorIdx = Math.min(colors.length - 1, Math.floor(y / bandH));
         break;
       }
       case "by-length": {
         const t = Math.min(1, ln.length / 600);
-        color = colors[Math.min(colors.length - 1, Math.floor(t * colors.length))];
+        colorIdx = Math.min(colors.length - 1, Math.floor(t * colors.length));
         break;
       }
       case "by-angle": {
         const a = ((ln.meanAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
         const t = a / (Math.PI * 2);
-        color = colors[Math.min(colors.length - 1, Math.floor(t * colors.length))];
+        colorIdx = Math.min(colors.length - 1, Math.floor(t * colors.length));
         break;
       }
     }
-    const size = style.strokeMin + rng() * (style.strokeMax - style.strokeMin);
-    const width = brushSizeToPx(size, input.ppi);
-    return { color, width, points: ln.points };
-  });
+    // Always consume the stroke-size RNG so the sequence stays stable too.
+    const sizeVal = style.strokeMin + rng() * (style.strokeMax - style.strokeMin);
+    // Only emit a line if the color is visible.
+    if (hidden.has(colorIdx)) continue;
+    result.push({ color: colors[colorIdx], width: brushSizeToPx(sizeVal, input.ppi), points: ln.points });
+  }
+  return result;
 }
 
 export function paintCanvas(ctx: CanvasRenderingContext2D, input: RenderInput): void {
   const { size, layers, palette, style } = input;
   ctx.save();
-  if (layers.showColors) {
+  // Always clear first so transparency works correctly.
+  ctx.clearRect(0, 0, size.width, size.height);
+  if (layers.showColors && layers.showBackground) {
     const bg = style.background ?? palette.background ?? "#f1ece0";
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size.width, size.height);
-  } else {
-    ctx.clearRect(0, 0, size.width, size.height);
   }
 
   if (layers.showFlowField) {
@@ -126,7 +135,7 @@ export function paintSvg(input: RenderInput): string {
   parts.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size.width} ${size.height}" width="${widthIn}in" height="${heightIn}in">`,
   );
-  if (layers.showColors) {
+  if (layers.showColors && layers.showBackground) {
     const bg = style.background ?? palette.background ?? "#f1ece0";
     parts.push(`<rect width="${size.width}" height="${size.height}" fill="${bg}"/>`);
   }

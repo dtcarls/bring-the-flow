@@ -14,7 +14,7 @@ export function mountLayersPanel(host: HTMLElement, onChange: () => void): void 
 
     const colors = store.params.layers;
 
-    const mkToggle = (label: string, key: "showFlowField" | "showColors") => {
+    const mkToggle = (label: string, key: "showFlowField" | "showColors" | "showBackground") => {
       const row = document.createElement("div");
       row.className = "toggle-row";
       const cb = document.createElement("input");
@@ -31,6 +31,7 @@ export function mountLayersPanel(host: HTMLElement, onChange: () => void): void 
     };
 
     host.append(mkToggle("Show colors", "showColors"));
+    host.append(mkToggle("Show background", "showBackground"));
     host.append(mkToggle("Show paint guidelines", "showFlowField"));
 
     const opacityRow = document.createElement("div");

@@ -235,6 +235,24 @@ button.danger:hover { background: var(--danger); color: var(--ink); }
   gap: 6px;
 }
 
+/* Eye toggle button per color row */
+.color-eye-btn {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.color-eye-btn:hover { color: var(--accent-2); }
+
 .palette-swatch {
   width: 26px;
   height: 26px;
